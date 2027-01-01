@@ -3,6 +3,9 @@ An amateur attempt at private-key encryption via chained anonymized hashes, with
 
 <ins>**Important**</ins>: Don't use this for serious purposes, unless you trust my very flimsy uninformed intuition about how strong this probably is.
 
+### License
+I'm putting this under CC0 (see LICENSE), meaning this *should* be in the public domain (to the extent that that's allowed in your jurisdiction). Do whatever you want with this code. Algorithms should belong to the world in my opinion. Just don't sue me over it. Also read the Limitations section of this README, it matters.
+
 ### Notice on AI
 No generative AI was, or will be until such time as this notice has changed, knowingly used in the making of any part of this code project or the repository as a whole, including the README. The only capacity in which generative AI has or will ever (until this notice has changed) be knowingly used in any part of this code project or the repository as a whole is in AI summaries of search engine results, which are difficult to avoid reading, and, I must admit, often quite helpful for things like reminding me of core language features I've forgotten, informing what terms to investigate in the search results below, etc.. As of the start of 2027, my non-binding intent is for all the software and creative projects I make to rely solely on human expertise of myself or others, even if some of said human expertise may occasionally arise from the outputs of generative AI that I did not directly seek out.
 
