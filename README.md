@@ -3,7 +3,10 @@ An amateur attempt at private-key encryption via chained anonymized hashes, with
 
 <ins>**Important**</ins>: Don't use this for serious purposes, unless you trust my very flimsy uninformed intuition about how strong this probably is.
 
+### Notice on AI
+No generative AI was, or will be until such time as this notice has changed, knowingly used in the making of any part of this code project or the repository as a whole, including the README. The only capacity in which generative AI has or will ever (until this notice has changed) be knowingly used in any part of this code project or the repository as a whole is in AI summaries of search engine results, which are difficult to avoid reading, and, I must admit, often quite helpful for things like reminding me of core language features I've forgotten, informing what terms to investigate in the search results below, etc.. As of the start of 2027, my non-binding intent is for all the software and creative projects I make to rely solely on human expertise of myself or others, even if some of said human expertise may occasionally arise from the outputs of generative AI that I did not directly seek out.
 
+Okay that's enough faux-legalese. Basically I want to make stuff for humans as a human ❤️ You can't *not* see AI stuff nowadays, and I won't go out of my way to stay completely "pure", but I'm not prompting anybody anything unless I'm doing work for somebody else who needs me to. No shade at AI or people who use it. It's just my choice, prompted by not really understanding the ethics of it well enough to be willing to dip my toes in. I've learned that not feeling unsure about whether I'm a good person is one of the biggest gifts I can give myself, and I fully deserve that gift ❤️ to the extent I can provide it.
 
 ## Usage
 
