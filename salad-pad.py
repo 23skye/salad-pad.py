@@ -12,7 +12,6 @@ import hashlib as h
 import random
 
 import base64
-from sys import argv, stdin, exit
 
 hash_size = 512
 hash_size_bytes = hash_size // 8
@@ -79,62 +78,80 @@ def do_sha3_512(key):
 #Parameters:
 # - key: private key, as a bytes object
 # - length: length of the desired pad in bytes
-def secureish_pad(key, length):
+def secureish_pad(key, length, print_messages = False):
+    
     pad = b""
     currhash = key
-    #Make sure both hashing algorithms get used on the initial key, doubles the difficulty
-    # of brute force on a random key. This was already absurdly impractical, so it's
-    # probably not important barring future discoveries in quantum mechanics translating
-    # to more efficient quantum brute force attacks
+    
+    #Make sure both hashing algorithms get used on the initial key in an un-postdictable
+    # way. Prevents even oracles for the anonymized hashes used here from allowing an
+    # attack that's too much better than brute force
     metahash = bit_sequence(do_sha3_512(key))
+    
     #Waste CPU cycles to eat brute force attacks. High overhead is a feature not a bug
     #Takes about 20s on my machine
     #Might still be vulnerable to future quantum-assisted brute forcing with memorably
     # sized keys, don't know enough to say. If you're concerned about that, just pick a
     # longer (or securely randomized) key
-    for i in range(65536):
+    if print_messages: print("\n\nBeginning anonymized hash iterations...\n")
+    
+    for i in range(0x010000):
         currhash = anonymized_hash(currhash, do_sha512, lambda b: do_sha512(b"1 saltine" + b))
-    for block in range((length + hash_size - 1) // hash_size):
+        
+        if print_messages and i and not (i & 0x0FFF):
+            print(f"{i} iterations completed.")
+    
+    if print_messages: print("\nAnonymized hash iterations complete. Generating metahashed blocks...\n")
+    
+    for block in range((length + hash_size_bytes - 1) // hash_size_bytes):
         #Pseudo-randomize which hash functions are used based on another pair of secure
         # hashes to make it extremely annoying at worst and completely impossible at best
         # to crack the combined algorithm even if both individual algorithms are
         # completely cracked at some future point
         metahash2 = bit_sequence(anonymized_hash(currhash + currhash, do_sha3_512, lambda b: do_sha512(b"2 saltines" + b)))
+        
         for i in range(hash_size):
             #(Probably) securely pseudorandomize the output hashes in order to prevent
             # identification of which hash was used, should such a thing be possible for
             # raw hashes in the future 
             currhash = anonymized_hash(currhash, do_sha512 if metahash[i] == metahash2[i] else do_sha3_512, lambda b: do_sha512(b"3 saltines" + b))
         pad += currhash
-    return pad[length:]
+        
+        if print_messages: print(f"block {block} completed.")
+    
+    return pad[:length]
 
 def xor_bytes(b1, b2):
     return byte_sequence(list(map(lambda a, b: a == b, bit_sequence(b1), bit_sequence(b2))))
 
-def encrypt_message(message, key, salt):
-    return salt + b"UUUU#UUUU" + xor_bytes(message, secureish_pad(do_sha512(salt + key), len(message)))
+def encrypt_message(message, key, salt, print_messages = False):
+    return salt + b"UUUU#UUUU" + xor_bytes(message, secureish_pad(do_sha512(salt + key), len(message), print_messages))
 
-def decrypt_message(message, key):
+def decrypt_message(message, key, print_messages = False):
     salt, encrypted = message.split(b"UUUU#UUUU")
-    return xor_bytes(encrypted, secureish_pad(do_sha512(salt + key), len(encrypted)))
+    return xor_bytes(encrypted, secureish_pad(do_sha512(salt + key), len(encrypted), print_messages))
 
-def encrypt_message_base64(message, key, salt):
-    return base64.b64encode(encrypt_message(message, key, salt))
+def encrypt_message_base64(message, key, salt, print_messages = False):
+    return base64.b64encode(encrypt_message(message, key, salt, print_messages))
 
-def decrypt_message_base64(message, key):
-    return decrypt_message(base64.b64decode(message), key)
+def decrypt_message_base64(message, key, print_messages = False):
+    return decrypt_message(base64.b64decode(message), key, print_messages)
 
-if len(argv) > 2:
-    key = bytes(argv[2], "utf8")
-
-salt = random.randbytes(hash_size_bytes)
-if len(argv) > 3:
-    salt = bytes(argv[3], "utf8")
-
-print("\n\033[38;5;34m\033[1msalad-pad.py\033[0m, private-key encryption with heart \033[38;5;200m<3\033[0m and a side of leafy greens\n")
-
-if len(argv) == 1:
-    print("""Setup:
+if __name__ == "__main__":
+    
+    from sys import argv, stdin, exit
+    
+    if len(argv) > 2:
+        key = bytes(argv[2], "utf8")
+    
+    salt = random.randbytes(hash_size_bytes)
+    if len(argv) > 3:
+        salt = bytes(argv[3], "utf8")
+    
+    print("\n\033[38;5;34m\033[1msalad-pad.py\033[0m, private-key encryption with heart \033[38;5;200m<3\033[0m and a side of leafy greens\n")
+    
+    if len(argv) == 1:
+        print("""Setup:
 Using \033[38;5;34msalad-pad.py\033[0m requires sharing a secret key with the desired
   future recipient of your messages, through a channel whose
   security you trust. The single best way to do this is to take a
@@ -179,19 +196,19 @@ Usage:
 
 (And then submit message for encryption/decryption via stdin)
 """)
-    exit()
-
-if argv[1] == "encrypt":
-    print("Copy-paste or type message here to be encrypted, then send EOF:\n")
-elif argv[1] == "decrypt":
-	print("Copy-paste encrypted message here (base64-encoded), then send EOF:\n")
-else:
-    print(f"Invalid argument \"{argv[1]}\", please try again")
-    exit()
-
-message = stdin.buffer.read()
-
-if argv[1] == "encrypt":
-    print(f"\n\n\033[38;5;34mEncrypted message:\n\n\033[0m\033[1m{encrypt_message_base64(message, key, salt).decode("utf-8")}\033[0m\n")
-elif argv[1] == "decrypt":
-    print(f"\n\n\033[38;5;34mDecrypted message:\n\n\033[0m\033[1m{decrypt_message_base64(message, key).decode("utf-8")}\033[0m\n")
+        exit()
+    
+    if argv[1] == "encrypt":
+        print("Copy-paste or type message here to be encrypted, then send EOF:\n")
+    elif argv[1] == "decrypt":
+    	print("Copy-paste encrypted message here (base64-encoded), then send EOF:\n")
+    else:
+        print(f"Invalid argument \"{argv[1]}\", please try again")
+        exit()
+    
+    message = stdin.buffer.read()
+    
+    if argv[1] == "encrypt":
+        print(f"\n\n\033[38;5;34mEncrypted message:\n\n\033[0m\033[1m{encrypt_message_base64(message, key, salt, True).decode("utf-8")}\033[0m\n")
+    elif argv[1] == "decrypt":
+        print(f"\n\n\033[38;5;34mDecrypted message:\n\n\033[0m\033[1m{decrypt_message_base64(message, key, True).decode("utf-8")}\033[0m\n")
