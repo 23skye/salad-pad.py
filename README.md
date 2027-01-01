@@ -22,7 +22,7 @@ python salad-pad.py decrypt [optional: key]
 
 Then follow instructions and submit your message for encryption/decryption via stdin. This will require sending EOF to your terminal afterward, to support multi-line messages, so look up how to do that on your own platform before using this script.
 
-**Note**: If pasting a very long encrypted message, or if not wanting to bother with a manual EOF, you can also take input from a file by appending ` < [filename]` to your terminal command. Honestly this just be the better way to use it, haha...
+**Note**: If pasting a very long encrypted message, or if not wanting to bother with a manual EOF, you can also take input from a file by appending ` < [path/to/file]` to your terminal command. Honestly this just be the better way to use it, haha...
 
 Output: The encrypted message (in base64), or the decrypted message (in plaintext).
 
