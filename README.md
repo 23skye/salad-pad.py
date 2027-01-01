@@ -22,6 +22,8 @@ python salad-pad.py decrypt [optional: key]
 
 Then follow instructions and submit your message for encryption/decryption via stdin. This will require sending EOF to your terminal afterward, to support multi-line messages, so look up how to do that on your own platform before using this script.
 
+**Note**: If pasting a very long encrypted message, or if not wanting to bother with a manual EOF, you can also take input from a file by appending ` < [filename]` to your terminal command. Honestly this just be the better way to use it, haha...
+
 Output: The encrypted message (in base64), or the decrypted message (in plaintext).
 
 <ins>**Important note**</ins>: The `salt` parameter is meant to let you make your messages a little more unique, just for fun, by specifying a salt for your key instead of just being boring and randomly generating it :) It also lets you keep the message size down a little, if you're just sending short little notes, since the salt is prepended in plaintext. But, be careful and don't abuse it — if you ever reuse a salt, both messages of yours that used it will be pretty much compromised. No need to re-share a new key or anything, unless maybe if P = NP and you're still using this for some reason. But if you don't have a great memory for it, it's better to just leave that parameter out and automatically generate the salt.
